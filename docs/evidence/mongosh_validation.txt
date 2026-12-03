@@ -1,0 +1,44 @@
+$ mongosh "$MONGO_URL"   # local container on 27017; credentials come from .env and are not shown
+# Commands run in one session; each command is printed before its output.
+
+giftdb> show databases
+admin
+config
+giftdb
+local
+
+giftdb> show collections
+gifts
+
+giftdb> db.gifts.countDocuments()
+16
+
+giftdb> db.gifts.find().limit(2)  (name, category only)
+{
+  id: '875',
+  name: 'Lamp',
+  category: 'Kitchen'
+}
+{
+  id: '396',
+  name: 'Curtain',
+  category: 'Office'
+}
+
+giftdb> db.gifts.find({ id: "429" })
+[
+  {
+    _id: ObjectId('6b120209aaef706be3cea5f4'),
+    id: '429',
+    name: 'Side Table',
+    category: 'Living Room',
+    condition: 'Older',
+    posted_by: '23789',
+    zipcode: '94102',
+    date_added: 1677715200,
+    age_days: 1100,
+    age_years: 3.01,
+    description: 'This side table has been a convenient spot for lamps and books...',
+    image: '/images/side-table.jpeg'
+  }
+]
