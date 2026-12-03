@@ -1,0 +1,20 @@
+{
+  "name": "giftlink",
+  "private": true,
+  "description": "GiftLink root: shared lint and the Node 26 guard for the back end and sentiment service",
+  "type": "module",
+  "engines": {
+    "node": ">=26 <27"
+  },
+  "scripts": {
+    "preinstall": "node scripts/check-node.mjs",
+    "lint": "eslint .",
+    "pretest": "node scripts/check-node.mjs",
+    "test": "npm --prefix giftlink-backend test && npm --prefix sentiment test"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "eslint": "10.16.0",
+    "globals": "17.15.0"
+  }
+}

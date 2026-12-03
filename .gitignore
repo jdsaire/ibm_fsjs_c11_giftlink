@@ -130,3 +130,6 @@ dist
 .yarn/build-state.yml
 .yarn/install-state.gz
 .pnp.*
+
+# Local environment files (secrets): never committed; copy the matching .env.sample
+.env
