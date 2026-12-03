@@ -1,50 +1,45 @@
-require('dotenv').config();
-const MongoClient = require('mongodb').MongoClient;
-const fs = require('fs');
+// Loads the 16 sample gifts into giftdb.gifts, once.
+// Run it directly with `npm start` in this folder; the API also imports loadData()
+// and calls it at start-up so a fresh database is never empty.
+import { readFile } from 'node:fs/promises';
+import { fileURLToPath } from 'node:url';
+import dotenv from 'dotenv';
+import { MongoClient } from 'mongodb';
 
-// MongoDB connection URL with authentication options
-let url = `${process.env.MONGO_URL}`;
-let filename = `${__dirname}/gifts.json`;
+// Reads this folder's .env. A value already set (for example by the API) wins.
+dotenv.config({ path: fileURLToPath(new URL('.env', import.meta.url)), quiet: true });
+
 const dbName = 'giftdb';
 const collectionName = 'gifts';
+const dataFile = new URL(process.env.DATASRC ?? 'gifts.json', import.meta.url);
 
-// notice you have to load the array of gifts into the data object
-const data = JSON.parse(fs.readFileSync(filename, 'utf8')).docs;
+export async function loadData(url = process.env.MONGO_URL) {
+  // The data file wraps the array of gifts in a "docs" property.
+  const { docs } = JSON.parse(await readFile(dataFile, 'utf8'));
+  const client = new MongoClient(url);
 
-// connect to database and insert data into the collection
-async function loadData() {
-    const client = new MongoClient(url);
+  try {
+    await client.connect();
+    console.log('Connected successfully to server');
 
-    try {
-        // Connect to the MongoDB client
-        await client.connect();
-        console.log("Connected successfully to server");
+    // The database and the collection are created on first insert.
+    const collection = client.db(dbName).collection(collectionName);
+    const existing = await collection.countDocuments();
 
-        // database will be created if it does not exist
-        const db = client.db(dbName);
-
-        // collection will be created if it does not exist
-        const collection = db.collection(collectionName);
-        let cursor = await collection.find({});
-        let documents = await cursor.toArray();
-
-        if(documents.length == 0) {
-            // Insert data into the collection
-            const insertResult = await collection.insertMany(data);
-            console.log('Inserted documents:', insertResult.insertedCount);
-        } else {
-            console.log("Gifts already exists in DB")
-        }
-    } catch (err) {
-        console.error(err);
-    } finally {
-        // Close the connection
-        await client.close();
+    if (existing === 0) {
+      const result = await collection.insertMany(docs);
+      console.log('Inserted documents:', result.insertedCount);
+      return result.insertedCount;
     }
+
+    console.log('Gifts already exists in DB');
+    return 0;
+  } finally {
+    await client.close();
+  }
 }
 
-loadData();
-
-module.exports = {
-    loadData,
-  };
+// Runs only when this file is started directly, not when the API imports it.
+if (import.meta.main) {
+  await loadData();
+}

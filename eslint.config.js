@@ -10,7 +10,6 @@ const notYetPorted = [
   'giftlink-backend/models/db.js',
   'giftlink-backend/routes/giftRoutes.js',
   'giftlink-backend/routes/searchRoutes.js',
-  'giftlink-backend/util/import-mongo/index.js',
   'sentiment/index.js',
 ];
 
