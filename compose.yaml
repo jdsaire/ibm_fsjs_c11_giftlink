@@ -1,0 +1,28 @@
+# Local MongoDB for GiftLink. Credentials come from the git-ignored root .env
+# (copy .env.sample). Start: docker-compose up -d mongo
+services:
+  mongo:
+    image: mongo:8.2.12
+    ports:
+      - "27017:27017"
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: ${MONGO_INITDB_ROOT_USERNAME:?set it in .env}
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_INITDB_ROOT_PASSWORD:?set it in .env}
+    volumes:
+      - mongo-data:/data/db
+
+  # Throwaway instance for the API tests: same server version, its own port,
+  # no volume, so every start is empty. Start: docker-compose --profile test up -d mongo-test
+  mongo-test:
+    image: mongo:8.2.12
+    profiles: ["test"]
+    ports:
+      - "27018:27017"
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: ${MONGO_INITDB_ROOT_USERNAME:?set it in .env}
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_INITDB_ROOT_PASSWORD:?set it in .env}
+    tmpfs:
+      - /data/db
+
+volumes:
+  mongo-data:
