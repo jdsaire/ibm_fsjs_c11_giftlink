@@ -1,0 +1,7 @@
+# API running locally on Node v26.14.0 (node app.js in giftlink-backend, what npm start runs), MongoDB 8.2.12. The authtoken value is cut.
+$ curl -X POST http://localhost:3060/api/auth/register -H 'Content-Type: application/json' -d '{"firstName":"Demo","lastName":"User","email":"demo.user@example.com","password":"giftlink-demo-pass"}'
+{"authtoken":"<cut>","email":"demo.user@example.com"}
+# The same email again
+$ curl -i -X POST http://localhost:3060/api/auth/register -H 'Content-Type: application/json' -d '{"firstName":"Demo","lastName":"User","email":"demo.user@example.com","password":"giftlink-demo-pass"}'
+HTTP/1.1 400 Bad Request
+{"error":"Email id already exists"}

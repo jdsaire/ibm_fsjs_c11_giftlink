@@ -1,0 +1,10 @@
+# API running locally on Node v26.14.0 (node app.js in giftlink-backend, what npm start runs), MongoDB 8.2.12. The authtoken value is cut.
+$ curl -X POST http://localhost:3060/api/auth/login -H 'Content-Type: application/json' -d '{"email":"demo.user@example.com","password":"giftlink-demo-pass"}'
+{"authtoken":"<cut>","userName":"Demo","userEmail":"demo.user@example.com"}
+# A wrong password, then an unknown email: the same answer
+$ curl -i -X POST http://localhost:3060/api/auth/login -H 'Content-Type: application/json' -d '{"email":"demo.user@example.com","password":"wrong"}'
+HTTP/1.1 401 Unauthorized
+{"error":"Invalid email or password"}
+$ curl -i -X POST http://localhost:3060/api/auth/login -H 'Content-Type: application/json' -d '{"email":"nobody@example.com","password":"wrong"}'
+HTTP/1.1 401 Unauthorized
+{"error":"Invalid email or password"}
