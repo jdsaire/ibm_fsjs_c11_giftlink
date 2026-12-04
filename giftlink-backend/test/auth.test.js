@@ -1,0 +1,87 @@
+import './helpers.js';
+import { after, before, describe, it } from 'node:test';
+import assert from 'node:assert/strict';
+import jwt from 'jsonwebtoken';
+import request from 'supertest';
+
+import { app } from '../app.js';
+import connectToDatabase, { closeDatabase } from '../models/db.js';
+import { clearUsers } from './helpers.js';
+
+const ada = { firstName: 'Ada', lastName: 'Lovelace', email: 'ada@example.com', password: 'analytical-engine' };
+
+describe('POST /api/auth/register', () => {
+  before(async () => clearUsers(await connectToDatabase()));
+  after(closeDatabase);
+
+  it('creates the user and returns a token carrying the user id', async () => {
+    const res = await request(app).post('/api/auth/register').send(ada);
+    assert.equal(res.status, 200);
+    assert.equal(res.body.email, ada.email);
+    const payload = jwt.verify(res.body.authtoken, process.env.JWT_SECRET);
+    assert.match(payload.user.id, /^[0-9a-f]{24}$/);
+  });
+
+  it('stores a bcrypt hash, never the password', async () => {
+    const db = await connectToDatabase();
+    const user = await db.collection('users').findOne({ email: ada.email });
+    assert.notEqual(user.password, ada.password);
+    assert.match(user.password, /^\$2[aby]\$10\$/);
+    assert.ok(user.createdAt instanceof Date);
+  });
+
+  it('refuses a second account with the same email', async () => {
+    const res = await request(app).post('/api/auth/register').send(ada);
+    assert.equal(res.status, 400);
+    assert.deepEqual(res.body, { error: 'Email id already exists' });
+  });
+
+  it('rejects a missing name and a malformed email with 400 and the failed fields', async () => {
+    const res = await request(app)
+      .post('/api/auth/register')
+      .send({ firstName: ' ', lastName: 'X', email: 'not-an-email', password: 'p' });
+    assert.equal(res.status, 400);
+    const fields = res.body.errors.map((e) => e.path).sort();
+    assert.deepEqual(fields, ['email', 'firstName']);
+  });
+});
+
+describe('POST /api/auth/login', () => {
+  before(async () => {
+    await clearUsers(await connectToDatabase());
+    await request(app).post('/api/auth/register').send(ada);
+  });
+  after(closeDatabase);
+
+  it('logs in and returns a token, the first name and the email', async () => {
+    const res = await request(app)
+      .post('/api/auth/login')
+      .send({ email: ada.email, password: ada.password });
+    assert.equal(res.status, 200);
+    assert.equal(res.body.userName, 'Ada');
+    assert.equal(res.body.userEmail, ada.email);
+    assert.ok(jwt.verify(res.body.authtoken, process.env.JWT_SECRET).user.id);
+  });
+
+  it('answers the course status for a wrong password', async () => {
+    const res = await request(app)
+      .post('/api/auth/login')
+      .send({ email: ada.email, password: 'wrong' });
+    assert.equal(res.status, 404);
+    assert.deepEqual(res.body, { error: 'Wrong pasword' });
+  });
+
+  it('answers the course status for an unknown email', async () => {
+    const res = await request(app)
+      .post('/api/auth/login')
+      .send({ email: 'nobody@example.com', password: 'x' });
+    assert.equal(res.status, 404);
+    assert.deepEqual(res.body, { error: 'User not found' });
+  });
+
+  it('rejects a missing password with 400', async () => {
+    const res = await request(app).post('/api/auth/login').send({ email: ada.email });
+    assert.equal(res.status, 400);
+    assert.equal(res.body.errors[0].path, 'password');
+  });
+});
