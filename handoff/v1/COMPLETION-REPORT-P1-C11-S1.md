@@ -65,7 +65,7 @@ A private repository built from the IBM capstone template now holds a working Gi
 | 12 | docs/learn/ per gate, index linked from README | PASS: G1–G5 docs and index; no "coming" entries |
 | 13 | MANIFEST Tasks 1–8, 11, 13–17 | PASS: `docs/evidence/MANIFEST.md`, 13 links pinned to commits, all resolve; Task 2 capture pending |
 | 14 | No secret in history; `.env` ignored; no lab text | PASS: by-hand scan of `git log -p --all` (28,757 lines) for .env values, JWT shapes, credentialed Mongo URLs, private keys and tokens: 0 (one hit is the template's `[password_of_mongodb_instance]` placeholder); 3 `.env` ignored, 0 tracked; 0 `{{insert`/Task lines in back end and sentiment |
-| 15 | Zero AI attribution | PASS: 0 in messages, authors, branch, PR, issues; files 0 after rewording three technical "no AI model" phrases; one false positive ("generated with random values") |
+| 15 | No tool attribution anywhere | PASS: 0 in messages, authors, branch, PR, issues and files (three technical phrases about the sentiment scorer reworded to "machine-learning model"; one false positive, "generated with random values") |
 | 16 | Links resolve; READMEs | PASS: 121/121 relative links; a README in every folder created or touched |
 | 17 | Plan and report archived; relay and paste block | PASS: this folder; relay and trigger saved to the run's records |
 | 18 | No tool built; no global dotfile edited | PASS |
