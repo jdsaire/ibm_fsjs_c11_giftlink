@@ -6,7 +6,6 @@ import globals from 'globals';
 // service are ported.
 const notYetPorted = [
   'giftlink-backend/app.js',
-  'giftlink-backend/logger.js',
   'giftlink-backend/models/db.js',
   'giftlink-backend/routes/giftRoutes.js',
   'giftlink-backend/routes/searchRoutes.js',
@@ -25,6 +24,11 @@ export default [
       ecmaVersion: 'latest',
       sourceType: 'module',
       globals: globals.node,
+    },
+    rules: {
+      // Express recognises an error handler by its four arguments, even when
+      // the last one is unused; a leading underscore marks that on purpose.
+      'no-unused-vars': ['error', { argsIgnorePattern: '^_' }],
     },
   },
 ];
