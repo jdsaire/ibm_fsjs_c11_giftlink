@@ -1,17 +1,10 @@
 import js from '@eslint/js';
 import globals from 'globals';
 
-// Files still in the IBM template's skeleton form. Each gate ports some of them
-// and removes them from this list; it is empty once the back end and sentiment
-// service are ported.
-const notYetPorted = [
-  'sentiment/index.js',
-];
-
 export default [
   {
     // The React front end is linted in its own stage (S2).
-    ignores: ['**/node_modules/**', 'giftlink-frontend/**', ...notYetPorted],
+    ignores: ['**/node_modules/**', 'giftlink-frontend/**'],
   },
   js.configs.recommended,
   {

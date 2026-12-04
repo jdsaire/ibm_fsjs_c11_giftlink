@@ -1,57 +1,59 @@
-require('dotenv').config();
-const express = require('express');
-const axios = require('axios');
-const logger = require('./logger');
-const expressPino = require('express-pino-logger')({ logger });
-// Task 1: import the natural library
-const natural = {{insert code here}}
+// index.js: the GiftLink sentiment service.
+import { fileURLToPath } from 'node:url';
+import dotenv from 'dotenv';
+import express from 'express';
+import natural from 'natural';
+import pinoHttp from 'pino-http';
 
-// Task 2: initialize the express server
-{{insert code here}}
+import logger from './logger.js';
+
+dotenv.config({ path: fileURLToPath(new URL('.env', import.meta.url)), quiet: true });
+
 const port = process.env.PORT || 3000;
 
+// A lexicon scorer: each word is looked up (after stemming) in the AFINN list,
+// where words carry a score from -5 to +5, and the scores are averaged.
+// No trained model is involved. Built once, reused for every request.
+const analyzer = new natural.SentimentAnalyzer('English', natural.PorterStemmer, 'afinn');
+const tokenizer = new natural.WordTokenizer();
+
+// The course's rule: below 0 is negative, 0 to 0.33 is neutral, above 0.33 is positive.
+export function labelFor(score) {
+  if (score < 0) return 'negative';
+  if (score <= 0.33) return 'neutral';
+  return 'positive';
+}
+
+export const app = express();
+
 app.use(express.json());
-app.use(expressPino);
+app.use(pinoHttp({ logger }));
 
-// Define the sentiment analysis route
-// Task 3: create the POST /sentiment analysis
-app.{{insert method here}}('{{insert route here}}', async (req, res) => {
+// POST /sentiment with {"sentence": "..."} in the body.
+// ?sentence=... in the URL also works, as the course's version read it from there.
+app.post('/sentiment', (req, res) => {
+  const sentence = req.body?.sentence ?? req.query.sentence;
 
-    // Task 4: extract the sentence parameter
-    const { sentence } = {{insert code here}};
+  if (typeof sentence !== 'string' || sentence.trim() === '') {
+    logger.error('No sentence provided');
+    return res.status(400).json({ error: 'No sentence provided' });
+  }
 
+  try {
+    const sentimentScore = analyzer.getSentiment(tokenizer.tokenize(sentence));
+    const sentiment = labelFor(sentimentScore);
 
-    if (!sentence) {
-        logger.error('No sentence provided');
-        return res.status(400).json({ error: 'No sentence provided' });
-    }
-
-    // Initialize the sentiment analyzer with the Natural's PorterStemmer and "English" language
-    const Analyzer = natural.SentimentAnalyzer;
-    const stemmer = natural.PorterStemmer;
-    const analyzer = new Analyzer("English", stemmer, "afinn");
-
-    // Perform sentiment analysis
-    try {
-        const analysisResult = analyzer.getSentiment(sentence.split(' '));
-
-        let sentiment = "neutral";
-
-        // Task 5: set sentiment to negative or positive based on score rules
-        {{insert code here}}
-
-        // Logging the result
-        logger.info(`Sentiment analysis result: ${analysisResult}`);
-
-        // Task 6: send a status code of 200 with both sentiment score and the sentiment txt in the format { sentimentScore: analysisResult, sentiment: sentiment }
-        {{insert code here}}
-    } catch (error) {
-        logger.error(`Error performing sentiment analysis: ${error}`);
-        // Task 7: if there is an error, return a HTTP code of 500 and the json {'message': 'Error performing sentiment analysis'}
-        {{insert code here}}
-    }
+    logger.info(`Sentiment analysis result: ${sentimentScore}`);
+    res.status(200).json({ sentimentScore, sentiment });
+  } catch (error) {
+    logger.error(`Error performing sentiment analysis: ${error}`);
+    res.status(500).json({ message: 'Error performing sentiment analysis' });
+  }
 });
 
-app.listen(port, () => {
+// Start only when this file is run (npm start), not when the tests import it.
+if (import.meta.main) {
+  app.listen(port, () => {
     logger.info(`Server running on port ${port}`);
-});
+  });
+}
