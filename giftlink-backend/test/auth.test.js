@@ -86,3 +86,63 @@ describe('POST /api/auth/login', () => {
     assert.equal(res.body.errors[0].path, 'password');
   });
 });
+
+describe('PUT /api/auth/update', () => {
+  let token;
+
+  before(async () => {
+    await clearUsers(await connectToDatabase());
+    const res = await request(app).post('/api/auth/register').send(ada);
+    token = res.body.authtoken;
+  });
+  after(closeDatabase);
+
+  const update = (body, auth) => {
+    const req = request(app).put('/api/auth/update').send(body);
+    return auth ? req.set('Authorization', auth) : req;
+  };
+
+  it('renames the user the token names and returns a new token', async () => {
+    const res = await update({ name: 'Augusta' }, `Bearer ${token}`);
+    assert.equal(res.status, 200);
+    assert.ok(jwt.verify(res.body.authtoken, process.env.JWT_SECRET).user.id);
+
+    const login = await request(app)
+      .post('/api/auth/login')
+      .send({ email: ada.email, password: ada.password });
+    assert.equal(login.body.userName, 'Augusta');
+  });
+
+  it('ignores the course email header: no token, no update', async () => {
+    const res = await update({ name: 'Mallory' }).set('email', ada.email);
+    assert.equal(res.status, 401);
+    assert.deepEqual(res.body, { error: 'Login required' });
+  });
+
+  it('refuses a token signed with another secret', async () => {
+    const forged = jwt.sign({ user: { id: '0'.repeat(24) } }, 'not-the-secret');
+    const res = await update({ name: 'Mallory' }, `Bearer ${forged}`);
+    assert.equal(res.status, 401);
+    assert.deepEqual(res.body, { error: 'Invalid or expired token' });
+  });
+
+  it('refuses an expired token', async () => {
+    const id = jwt.decode(token).user.id;
+    const expired = jwt.sign({ user: { id } }, process.env.JWT_SECRET, { expiresIn: -10 });
+    const res = await update({ name: 'Mallory' }, `Bearer ${expired}`);
+    assert.equal(res.status, 401);
+  });
+
+  it('rejects a blank name with 400', async () => {
+    const res = await update({ name: '  ' }, `Bearer ${token}`);
+    assert.equal(res.status, 400);
+    assert.equal(res.body.errors[0].path, 'name');
+  });
+
+  it('answers 404 when the token names a user that no longer exists', async () => {
+    const ghost = jwt.sign({ user: { id: 'f'.repeat(24) } }, process.env.JWT_SECRET, { expiresIn: '1h' });
+    const res = await update({ name: 'Ghost' }, `Bearer ${ghost}`);
+    assert.equal(res.status, 404);
+    assert.deepEqual(res.body, { error: 'User not found' });
+  });
+});
