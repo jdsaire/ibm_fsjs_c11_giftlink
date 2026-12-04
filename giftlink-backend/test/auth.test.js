@@ -20,6 +20,7 @@ describe('POST /api/auth/register', () => {
     assert.equal(res.body.email, ada.email);
     const payload = jwt.verify(res.body.authtoken, process.env.JWT_SECRET);
     assert.match(payload.user.id, /^[0-9a-f]{24}$/);
+    assert.equal(payload.exp - payload.iat, 3600); // one hour (D-04)
   });
 
   it('stores a bcrypt hash, never the password', async () => {

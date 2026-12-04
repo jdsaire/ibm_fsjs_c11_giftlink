@@ -8,14 +8,17 @@ import connectToDatabase from '../models/db.js';
 
 const router = express.Router();
 
+export const TOKEN_LIFETIME = '1h';
+
 // Read when a token is signed, not at import, so the value from .env is in place.
 function signToken(userId) {
   const secret = process.env.JWT_SECRET;
   if (!secret) {
     throw new Error('JWT_SECRET is not set. Add it to giftlink-backend/.env');
   }
-  // The token carries only the user's id, as the course's labs have it.
-  return jwt.sign({ user: { id: userId.toString() } }, secret);
+  // The token carries only the user's id, as the course's labs have it, and
+  // stops working after an hour (D-04), so a leaked token has a short life.
+  return jwt.sign({ user: { id: userId.toString() } }, secret, { expiresIn: TOKEN_LIFETIME });
 }
 
 // Answers 400 with every failed rule, before the handler runs.
