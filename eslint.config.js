@@ -5,7 +5,6 @@ import globals from 'globals';
 // and removes them from this list; it is empty once the back end and sentiment
 // service are ported.
 const notYetPorted = [
-  'giftlink-backend/app.js',
   'sentiment/index.js',
 ];
 
