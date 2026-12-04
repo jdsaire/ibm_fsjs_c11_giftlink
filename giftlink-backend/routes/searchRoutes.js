@@ -1,42 +1,41 @@
-const express = require('express');
+// searchRoutes.js: mounted at /api/search in app.js.
+import express from 'express';
+import connectToDatabase from '../models/db.js';
+
 const router = express.Router();
-const connectToDatabase = require('../models/db');
 
-// Search for gifts
-router.get('/', async (req, res, next) => {
-    try {
-        // Task 1: Connect to MongoDB using connectToDatabase database. Remember to use the await keyword and store the connection in `db`
-        // {{insert code here}}
+// Characters with a special meaning inside a regular expression are escaped,
+// so a search for "a(b" looks for those letters instead of failing.
+const escapeRegex = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
-        const collection = db.collection("gifts");
+// GET /api/search?name=&category=&condition=&age_years=
+// Every filter is optional; only the ones given narrow the result.
+router.get('/', async (req, res) => {
+  const { name, category, condition, age_years: ageYears } = req.query;
+  const query = {};
 
-        // Initialize the query object
-        let query = {};
-
-        // Add the name filter to the query if the name parameter is not empty
-        // if (/* {{insert code here}} */) {
-            query.name = { $regex: req.query.name, $options: "i" }; // Using regex for partial match, case-insensitive
-        // }
-
-        // Task 3: Add other filters to the query
-        if (req.query.category) {
-            // {{insert code here}}
-        }
-        if (req.query.condition) {
-            // {{insert code here}} 
-        }
-        if (req.query.age_years) {
-            // {{insert code here}}
-            query.age_years = { $lte: parseInt(req.query.age_years) };
-        }
-
-        // Task 4: Fetch filtered gifts using the find(query) method. Make sure to use await and store the result in the `gifts` constant
-        // {{insert code here here}}
-
-        res.json(gifts);
-    } catch (e) {
-        next(e);
+  // Name: partial, case-insensitive match, and only when it isn't blank.
+  if (typeof name === 'string' && name.trim() !== '') {
+    query.name = { $regex: escapeRegex(name.trim()), $options: 'i' };
+  }
+  if (typeof category === 'string' && category !== '') {
+    query.category = category;
+  }
+  if (typeof condition === 'string' && condition !== '') {
+    query.condition = condition;
+  }
+  // Age: at most this many years old.
+  if (typeof ageYears === 'string' && ageYears !== '') {
+    const maxAge = Number.parseInt(ageYears, 10);
+    if (Number.isNaN(maxAge)) {
+      return res.status(400).json({ error: 'age_years must be a number' });
     }
+    query.age_years = { $lte: maxAge };
+  }
+
+  const db = await connectToDatabase();
+  const gifts = await db.collection('gifts').find(query).toArray();
+  res.json(gifts);
 });
 
-module.exports = router;
+export default router;

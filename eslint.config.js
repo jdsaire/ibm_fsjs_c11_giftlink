@@ -6,7 +6,6 @@ import globals from 'globals';
 // service are ported.
 const notYetPorted = [
   'giftlink-backend/app.js',
-  'giftlink-backend/routes/searchRoutes.js',
   'sentiment/index.js',
 ];
 
