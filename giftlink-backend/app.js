@@ -7,6 +7,7 @@ import pinoHttp from 'pino-http';
 
 import logger from './logger.js';
 import connectToDatabase from './models/db.js';
+import authRoutes from './routes/authRoutes.js';
 import giftRoutes from './routes/giftRoutes.js';
 import searchRoutes from './routes/searchRoutes.js';
 import { loadData } from './util/import-mongo/index.js';
@@ -26,6 +27,7 @@ app.use(pinoHttp({ logger })); // log every request and its response
 // Routes
 app.use('/api/gifts', giftRoutes);
 app.use('/api/search', searchRoutes);
+app.use('/api/auth', authRoutes);
 
 app.get('/', (req, res) => {
   res.send('Inside the server');
