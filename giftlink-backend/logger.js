@@ -1,18 +1,16 @@
-const pino = require('pino');
+import pino from 'pino';
+
+// One logger for the whole API. Readable colour output while developing,
+// plain JSON lines in production, and nothing at all during tests.
+const env = process.env.NODE_ENV;
 
 let logger;
-
-if (process.env.NODE_ENV !== 'production') {
-    // In non-production environments, log to the console
-    logger = pino({
-        level: 'debug',
-        transport: {
-            target: "pino-pretty",
-        },
-    });
+if (env === 'production') {
+  logger = pino();
+} else if (env === 'test') {
+  logger = pino({ level: 'silent' });
 } else {
-    // production
-    logger = pino();
+  logger = pino({ level: 'debug', transport: { target: 'pino-pretty' } });
 }
 
-module.exports = logger;
+export default logger;

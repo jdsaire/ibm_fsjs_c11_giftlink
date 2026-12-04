@@ -1,20 +1,31 @@
 {
   "name": "sentiment",
   "version": "1.0.0",
-  "description": "",
+  "description": "GiftLink sentiment service: scores a sentence as positive, neutral or negative",
+  "type": "module",
   "main": "index.js",
-  "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+  "engines": {
+    "node": ">=26 <27"
   },
-  "author": "",
+  "scripts": {
+    "preinstall": "node ../scripts/check-node.mjs",
+    "prestart": "node ../scripts/check-node.mjs",
+    "start": "node index.js",
+    "predev": "node ../scripts/check-node.mjs",
+    "dev": "node --watch index.js",
+    "pretest": "node ../scripts/check-node.mjs",
+    "test": "NODE_ENV=test node --test"
+  },
   "license": "ISC",
   "dependencies": {
-    "axios": "^1.6.7",
-    "dotenv": "^16.4.5",
-    "express": "^4.18.2",
-    "express-pino-logger": "^7.0.0",
-    "nodemon": "^3.0.3",
-    "pino": "^8.19.0",
-    "pino-pretty": "^10.3.1"
+    "dotenv": "18.0.10",
+    "express": "5.3.0",
+    "natural": "8.2.6",
+    "pino": "10.4.0",
+    "pino-http": "11.0.0"
+  },
+  "devDependencies": {
+    "pino-pretty": "13.2.0",
+    "supertest": "7.3.2"
   }
 }

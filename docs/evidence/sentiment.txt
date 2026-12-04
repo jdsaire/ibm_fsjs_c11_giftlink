@@ -1,0 +1,14 @@
+# Sentiment service running locally on Node v26.14.0 (node index.js in sentiment, what npm start runs), port 3000
+$ curl -X POST http://localhost:3000/sentiment -H 'Content-Type: application/json' -d '{"sentence":"This lamp is wonderful and works great"}'
+{"sentimentScore":1,"sentiment":"positive"}
+$ curl -X POST http://localhost:3000/sentiment -H 'Content-Type: application/json' -d '{"sentence":"The table is made of wood"}'
+{"sentimentScore":0,"sentiment":"neutral"}
+$ curl -X POST http://localhost:3000/sentiment -H 'Content-Type: application/json' -d '{"sentence":"The table is broken and the drawer is terrible"}'
+{"sentimentScore":-0.4444444444444444,"sentiment":"negative"}
+# The course's form: the sentence in the URL
+$ curl -X POST "http://localhost:3000/sentiment?sentence=Great%20lamp"
+{"sentimentScore":1.5,"sentiment":"positive"}
+# No sentence
+$ curl -i -X POST http://localhost:3000/sentiment
+HTTP/1.1 400 Bad Request
+{"error":"No sentence provided"}

@@ -1,28 +1,34 @@
-// db.js
-require('dotenv').config();
-const MongoClient = require('mongodb').MongoClient;
+// db.js: one MongoDB connection for the whole API.
+import { MongoClient } from 'mongodb';
 
-// MongoDB connection URL with authentication options
-let url = `${process.env.MONGO_URL}`;
+const dbName = 'giftdb';
 
-let dbInstance = null;
-const dbName = "giftdb";
+let client = null;
+let dbPromise = null;
 
-async function connectToDatabase() {
-    if (dbInstance){
-        return dbInstance
-    };
-
-    const client = new MongoClient(url);      
-
-    // Task 1: Connect to MongoDB
-    // {{insert code}}
-
-    // Task 2: Connect to database giftDB and store in variable dbInstance
-    //{{insert code}}
-
-    // Task 3: Return database instance
-    // {{insert code}}
+// The first call opens the client (a pool of connections); every later call,
+// from any request, gets the same database handle back. Keeping the promise
+// rather than the result means two requests arriving at the same moment still
+// share one client.
+export default function connectToDatabase() {
+  if (!dbPromise) {
+    client = new MongoClient(process.env.MONGO_URL);
+    dbPromise = client
+      .connect()
+      .then(() => client.db(dbName))
+      .catch((error) => {
+        dbPromise = null; // let the next call try again
+        throw error;
+      });
+  }
+  return dbPromise;
 }
 
-module.exports = connectToDatabase;
+// Used by the tests (and a clean shutdown) to release the pool.
+export async function closeDatabase() {
+  if (client) {
+    await client.close();
+  }
+  client = null;
+  dbPromise = null;
+}
