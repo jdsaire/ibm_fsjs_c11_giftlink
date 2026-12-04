@@ -64,20 +64,20 @@ describe('POST /api/auth/login', () => {
     assert.ok(jwt.verify(res.body.authtoken, process.env.JWT_SECRET).user.id);
   });
 
-  it('answers the course status for a wrong password', async () => {
+  it('answers 401 with the shared message for a wrong password', async () => {
     const res = await request(app)
       .post('/api/auth/login')
       .send({ email: ada.email, password: 'wrong' });
-    assert.equal(res.status, 404);
-    assert.deepEqual(res.body, { error: 'Wrong pasword' });
+    assert.equal(res.status, 401);
+    assert.deepEqual(res.body, { error: 'Invalid email or password' });
   });
 
-  it('answers the course status for an unknown email', async () => {
+  it('answers an unknown email exactly as a wrong password', async () => {
     const res = await request(app)
       .post('/api/auth/login')
       .send({ email: 'nobody@example.com', password: 'x' });
-    assert.equal(res.status, 404);
-    assert.deepEqual(res.body, { error: 'User not found' });
+    assert.equal(res.status, 401);
+    assert.deepEqual(res.body, { error: 'Invalid email or password' });
   });
 
   it('rejects a missing password with 400', async () => {

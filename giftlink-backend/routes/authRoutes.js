@@ -67,19 +67,23 @@ router.post(
   }
 );
 
+// One answer for an unknown email and a wrong password, so the API never reveals
+// which emails have accounts. 401 means "not authenticated".
+const LOGIN_FAILED = { error: 'Invalid email or password' };
+
+// A hash of nothing in particular: an unknown email is still checked against a
+// hash, so it takes as long as a wrong password and the timing gives nothing away.
+const NO_USER_HASH = bcrypt.hashSync('no-such-user', 10);
+
 // POST /api/auth/login {email, password}
 router.post('/login', email, password, rejectInvalid, async (req, res) => {
   const db = await connectToDatabase();
   const user = await db.collection('users').findOne({ email: req.body.email });
+  const matches = await bcrypt.compare(req.body.password, user?.password ?? NO_USER_HASH);
 
-  if (!user) {
-    req.log.error('User not found');
-    return res.status(404).json({ error: 'User not found' });
-  }
-
-  if (!(await bcrypt.compare(req.body.password, user.password))) {
-    req.log.error('Passwords do not match');
-    return res.status(404).json({ error: 'Wrong pasword' });
+  if (!user || !matches) {
+    req.log.warn(user ? 'Wrong password' : 'Unknown email');
+    return res.status(401).json(LOGIN_FAILED);
   }
 
   const authtoken = signToken(user._id);
