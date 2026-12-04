@@ -3,7 +3,9 @@ import bcrypt from 'bcryptjs';
 import express from 'express';
 import { body, validationResult } from 'express-validator';
 import jwt from 'jsonwebtoken';
+import { ObjectId } from 'mongodb';
 
+import requireAuth from '../middleware/requireAuth.js';
 import connectToDatabase from '../models/db.js';
 
 const router = express.Router();
@@ -90,5 +92,31 @@ router.post('/login', email, password, rejectInvalid, async (req, res) => {
   req.log.info('User logged in successfully');
   res.json({ authtoken, userName: user.firstName, userEmail: user.email });
 });
+
+// PUT /api/auth/update {name}, with the login token in the Authorization header.
+// The user is the one the token names (D-05), never one named in the request.
+router.put(
+  '/update',
+  requireAuth,
+  body('name').trim().notEmpty().withMessage('A name is required'),
+  rejectInvalid,
+  async (req, res) => {
+    const db = await connectToDatabase();
+    const updated = await db.collection('users').findOneAndUpdate(
+      { _id: ObjectId.createFromHexString(req.userId) },
+      { $set: { firstName: req.body.name, updatedAt: new Date() } },
+      { returnDocument: 'after' }
+    );
+
+    if (!updated) {
+      req.log.error('User not found');
+      return res.status(404).json({ error: 'User not found' });
+    }
+
+    const authtoken = signToken(updated._id);
+    req.log.info('User updated successfully');
+    res.json({ authtoken });
+  }
+);
 
 export default router;
