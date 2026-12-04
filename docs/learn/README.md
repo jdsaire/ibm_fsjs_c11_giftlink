@@ -25,7 +25,7 @@ Each build step (a "gate") has one learning doc. Every concept has an id (K01…
 | K19 | JWT | A signed token carries the user id and an expiry. | `AddJwtBearer()` | [G5](G5-auth.md#k19-jwt) |
 | K20 | Bearer header + auth middleware | The client sends `Authorization: Bearer <token>`; middleware checks it. | `[Authorize]` | [G5](G5-auth.md#k20-bearer-header-and-auth-middleware) |
 | K22 | Secrets hygiene | `.env` is git-ignored and secrets are long and random. | user-secrets | [G2](G2-data.md#k22-secrets-hygiene), [G5](G5-auth.md#k22-secrets-hygiene-the-token-half) |
-| K23 | Lexicon sentiment | Words are looked up in a scored list (AFINN) and averaged. No AI model. | A rules-based scorer | [G4](G4-sentiment.md#k23-lexicon-sentiment) |
+| K23 | Lexicon sentiment | Words are looked up in a scored list (AFINN) and averaged. No machine-learning model. | A rules-based scorer | [G4](G4-sentiment.md#k23-lexicon-sentiment) |
 | K24 | Microservice boundary | Sentiment runs as its own small service on its own port. | A separate minimal-API project | [G4](G4-sentiment.md#k24-microservice-boundary) |
 | K33 | ESLint (flat config) | A linter reads code for errors before it runs. | Roslyn analyzers + `.editorconfig` | [G1](G1-repo-and-backlog.md#k33-eslint-flat-config) |
 | K34 | API tests (supertest) | Tests fire real HTTP requests at the app against a throwaway database. | `WebApplicationFactory` + xUnit | [G3](G3-gifts-and-search.md#k34-api-tests-supertest) |

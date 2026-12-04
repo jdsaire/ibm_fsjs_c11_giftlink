@@ -9,7 +9,7 @@
 ### K23 Lexicon sentiment
 
 1. **Open** [`/sentiment/index.js`](../../sentiment/index.js). **Look at** `new natural.SentimentAnalyzer('English', natural.PorterStemmer, 'afinn')`.
-2. **What it does:** AFINN is a fixed list of 3,382 English words and phrases, each with a score from -5 to +5 ("wonderful" +4, "terrible" -3). The sentence is split into words, each word is cut back to its stem ("works" → "work") and looked up, and the scores are **averaged over every word in the sentence**. Words not in the list count as 0. No AI model is trained or called.
+2. **What it does:** AFINN is a fixed list of 3,382 English words and phrases, each with a score from -5 to +5 ("wonderful" +4, "terrible" -3). The sentence is split into words, each word is cut back to its stem ("works" → "work") and looked up, and the scores are **averaged over every word in the sentence**. Words not in the list count as 0. No machine-learning model is trained or called.
 3. **Look at** `labelFor(score)`: the course's rule. Below 0 is negative, 0 to 0.33 is neutral, above 0.33 is positive.
 4. **Why averaging matters:** "This lamp is wonderful and works great" has 7 words; "wonderful" +4 and "great" +3 give 7 ÷ 7 = **1.0**. "Great lamp!" has 2 words, so +3 ÷ 2 = **1.5**. Short sentences swing harder. And "This is fine" scores **-0.667**: the list has "fine" +2 and "fines" -2, both stem to "fine", and when the library stems the list the later entry, -2, overwrites the earlier one. So -2 ÷ 3 words. A word list has no sense of context, and stemming can merge words with opposite meanings; those are the method's limits.
 5. **C#/.NET twin:** a rules-based scorer over a `Dictionary<string, int>`, no ML.NET model.
@@ -38,7 +38,7 @@ Expected: `{"sentimentScore":-0.4444444444444444,"sentiment":"negative"}`. All f
 
 ## Questions this doc answers
 
-- Where does the score come from, if no AI model is involved?
+- Where does the score come from, if no machine-learning model is involved?
 - Why does a short sentence score higher than a long one with the same good words?
 - Why does "This is fine" come out negative?
 - Where exactly are the lines between negative, neutral and positive?
