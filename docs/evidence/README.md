@@ -6,5 +6,8 @@ Command outputs captured from real runs of this build, one file per item the cou
 |---|---|
 | [`inserted_items.txt`](inserted_items.txt) | The seed script inserting the 16 gifts |
 | [`mongosh_validation.txt`](mongosh_validation.txt) | The four databases, the `gifts` collection, the count of 16 and gift 429 |
+| [`mainpage.txt`](mainpage.txt) | `GET /api/gifts` returning all 16 gifts |
+| [`item_detail.txt`](item_detail.txt) | `GET /api/gifts/424` returning the Dining Table |
+| [`search_item.txt`](search_item.txt) | The course's search (Office, Older, up to 6 years) returning 3 gifts |
 
 A manifest mapping every rubric task to its file and commit is added when the back end is complete.
