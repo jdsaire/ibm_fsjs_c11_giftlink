@@ -1,1 +1,3 @@
-# All the images without watermark to be used for this project
+# Gift Catalogue Images
+
+All `16` household item photographs in this directory come from the IBM capstone starter scaffold and are compressed below `250 KB` each for clean page loading.
