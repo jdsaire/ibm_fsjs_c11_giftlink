@@ -1,0 +1,57 @@
+name: ci
+
+on:
+  push:
+    branches:
+      - main
+      - 'feat/**'
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  ci:
+    name: ci
+    runs-on: ubuntu-latest
+
+    services:
+      mongo:
+        image: mongo:8.2.12
+        ports:
+          - 27018:27017
+        env:
+          MONGO_INITDB_ROOT_USERNAME: testadmin
+          MONGO_INITDB_ROOT_PASSWORD: testpassword
+        options: >-
+          --health-cmd "mongosh --quiet --eval 'db.runCommand({ ping: 1 }).ok'"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 26
+        uses: actions/setup-node@v4
+        with:
+          node-version: '26'
+
+      - name: Install workspace dependencies
+        run: npm run bootstrap
+
+      - name: Run repository linter
+        run: npm run lint
+
+      - name: Run full test suite
+        env:
+          MONGO_TEST_URL: mongodb://testadmin:testpassword@127.0.0.1:27018/?authSource=admin
+          PORT: '3060'
+          JWT_SECRET: ci-ephemeral-test-secret-minimum-32-chars
+        run: npm test
+
+      - name: Build production frontend bundle
+        run: npm run build

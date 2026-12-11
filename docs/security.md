@@ -13,14 +13,20 @@ What the course template and labs specify, what this build does instead, and whe
 | Search text | The user's text goes straight into `$regex` | Special characters are escaped, so the text matches literally; a non-numeric `age_years` gets 400 | Fixed while porting (G3) |
 | Secret files | The template's `.gitignore` ignores `.env.*.local` but not `.env` | `.env` is ignored in every folder; secrets are long random values generated locally; only placeholder `.env.sample` files are committed; the API refuses to sign tokens without `JWT_SECRET` | Fixed in G1 |
 | Database access | Not specified | The local MongoDB requires a user and password (from the git-ignored `.env`); tests run against a separate throwaway instance | Fixed in G2 |
-| Password storage | A salted bcrypt hash | Same approach: bcryptjs with 10 salt rounds | — |
+| Password storage | A salted bcrypt hash | Same approach: bcryptjs with 10 salt rounds | n/a |
 
-## Deferred, on the backlog
+## Applied in S2
+
+| Area | Earlier state | This build | Tracked |
+|---|---|---|---|
+| Repeated login attempts | Unlimited login and register requests | Per-process `express-rate-limit` (`10` attempts per `15` minutes; `loginLimiter` skips successful responses) | [#17](https://github.com/jdsaire/ibm_fsjs_c11_giftlink/issues/17) `technical debt` |
+| Duplicate emails | Lookup before insert only | Unique index on `users.email` enforced in MongoDB plus duplicate-key error handling | [#18](https://github.com/jdsaire/ibm_fsjs_c11_giftlink/issues/18) `technical debt` |
+| Password strength | Any non-empty password | Minimum `8` characters checked on register and login routes plus UI form constraints | [#19](https://github.com/jdsaire/ibm_fsjs_c11_giftlink/issues/19) `enhancement` |
+| Posting gifts | Unauthenticated `POST /api/gifts` without field rules | Protected with `requireAuth` Bearer JWT check and `express-validator` field rules | [#20](https://github.com/jdsaire/ibm_fsjs_c11_giftlink/issues/20) `bug` |
+| Browser token storage | Undecided between `sessionStorage` and cookies | Kept `sessionStorage` (`auth-token`, `name`, `email`) paired with `1h` server JWT expiry and strict React escaping instead of `HttpOnly` cookies so the SPA works over separate local ports without CSRF cookie plumbing; migrate to `HttpOnly` + `SameSite` cookies before production hosting | [#12](https://github.com/jdsaire/ibm_fsjs_c11_giftlink/issues/12) `technical debt` |
+
+## Deferred beyond S2
 
 | Area | Today | Planned | Tracked |
 |---|---|---|---|
-| Repeated login attempts | No limit (TD-14, accepted as debt by ruling) | Rate-limit login and register before the public deploy | [#17](https://github.com/jdsaire/ibm_fsjs_c11_giftlink/issues/17) `technical debt` · `icebox` |
-| Duplicate emails | Checked by a lookup; two simultaneous registrations could both succeed | Unique index on `users.email` | [#18](https://github.com/jdsaire/ibm_fsjs_c11_giftlink/issues/18) `technical debt` · `backlog` |
-| Password strength | Any non-empty password | A minimum length, once decided | [#19](https://github.com/jdsaire/ibm_fsjs_c11_giftlink/issues/19) `enhancement` · `new` |
-| Posting gifts | `POST /api/gifts` takes any body from anyone (D-23, from the template) | Require login and validate the fields, once ruled | [#20](https://github.com/jdsaire/ibm_fsjs_c11_giftlink/issues/20) `bug` · `new` |
-| Where the browser keeps the token | The course front end uses `sessionStorage` | Decided in S2 | [#12](https://github.com/jdsaire/ibm_fsjs_c11_giftlink/issues/12) `technical debt` (research story) |
+| Cloud container deployment | Local Docker Compose MongoDB and Vitest/Express servers verified in CI | Container deployment on Kubernetes/OpenShift (optional future stage; kept open as icebox) | [#10](https://github.com/jdsaire/ibm_fsjs_c11_giftlink/issues/10) `icebox` · [#11](https://github.com/jdsaire/ibm_fsjs_c11_giftlink/issues/11) `icebox` |

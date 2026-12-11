@@ -37,7 +37,7 @@ router.get('/:id', async (req, res) => {
   res.json(gift);
 });
 
-// POST /api/gifts: add a gift (authenticated and validated, #20).
+// POST /api/gifts: add a gift (authenticated and schema-checked, #20).
 router.post(
   '/',
   requireAuth,

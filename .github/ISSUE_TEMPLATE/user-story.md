@@ -2,7 +2,7 @@
 name: User Story
 about: A user story with details, assumptions and acceptance criteria
 title: ''
-labels: ''
+labels: 'new'
 assignees: ''
 
 ---
@@ -12,10 +12,11 @@ assignees: ''
 **So that** [benefit]
 
 ### Details and Assumptions
-    * [document what you know]
+- [Document what you know and link supporting evidence or ADRs]
 
 ### Acceptance Criteria
-    gherkin
-    Given [some context]
-    When [certain action is taken]
-    Then [the outcome of action is observed]
+```gherkin
+Given [some initial context]
+When [certain action is taken]
+Then [the expected outcome is observed]
+```

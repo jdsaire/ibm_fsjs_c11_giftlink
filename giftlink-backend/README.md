@@ -6,7 +6,7 @@ The GiftLink API: Express 5 on Node 26, backed by MongoDB. It listens on port **
 |---|---|
 | `GET /api/gifts` | Every gift |
 | `GET /api/gifts/:id` | One gift by its `id`; 404 `Gift not found` |
-| `POST /api/gifts` | Adds a gift; requires Bearer token and validated fields ([#20](https://github.com/jdsaire/ibm_fsjs_c11_giftlink/issues/20)) |
+| `POST /api/gifts` | Adds a gift; requires Bearer token and schema-checked fields ([#20](https://github.com/jdsaire/ibm_fsjs_c11_giftlink/issues/20)) |
 | `POST /api/gifts/:id/comments` | Adds an authenticated comment with author and timestamp ([#9](https://github.com/jdsaire/ibm_fsjs_c11_giftlink/issues/9)) |
 | `GET /api/search` | Filters by `name` (partial), `category`, `condition`, `age_years` (up to) |
 | `POST /api/auth/register` | Creates an account (unique email, min 8-char password, rate-limited) and returns a login token |
