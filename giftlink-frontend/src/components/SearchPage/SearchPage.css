@@ -1,26 +1,48 @@
-/* Task 1: Style the search input field */
-.search-input {
-    /* Insert specific CSS properties here */
+.search-page .filter-section {
+  background-color: #ffffff;
+  border-color: #e2e0d8;
 }
 
-/* Task 2: Style the search button */
-.search-button {
-    /* Insert specific CSS properties here */
+.search-page .form-label {
+  font-weight: 600;
+  color: #16181d;
 }
 
-/* Task 3: Customize dropdown filters */
+.search-input,
 .dropdown-filter {
-    /* Insert specific CSS properties here */
+  min-height: 44px;
+  border-color: #c9c5b8;
 }
 
-/* Task 4: Style the age range slider */
 .age-range-slider {
-    /* Insert specific CSS properties here */
+  accent-color: #0f5c4d;
+  min-height: 36px;
 }
 
-/* Task 5: Enhance search results cards appearance */
+.search-status {
+  font-weight: 600;
+  color: #3d424d;
+}
+
 .search-results-card {
-    /* Insert specific CSS properties here */
+  background-color: #ffffff;
+  border: 1px solid #e2e0d8;
+  border-radius: 10px;
+  overflow: hidden;
 }
 
-/* Additional placeholders for tasks 6 to 10 */
+.search-result-img {
+  width: 100%;
+  height: 100%;
+  min-height: 180px;
+  max-height: 240px;
+  object-fit: cover;
+  display: block;
+}
+
+@media (max-width: 575.98px) {
+  .search-button,
+  .search-page .btn-outline-secondary {
+    width: 100%;
+  }
+}

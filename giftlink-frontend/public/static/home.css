@@ -1,19 +1,178 @@
-/* Task 1: Style the body */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
 body {
-    /* insert code here */
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  margin: 0;
+  padding: 0;
+  min-height: 100vh;
+  background-color: #f7f6f2;
+  color: #16181d;
+  position: relative;
 }
 
-/* Task 2: Create a pseudo-element for the background and blur */
 body::before {
-    /* insert code here */
+  content: '';
+  position: fixed;
+  inset: 0;
+  background: url('/static/background-colors.jpg') no-repeat center center;
+  background-size: cover;
+  filter: blur(8px);
+  opacity: 0.35;
+  z-index: -1;
 }
 
-/* Task 3: Style the content area */
+.landing-shell {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
 .content {
-    /* insert code here */
+  position: relative;
+  z-index: 2;
+  text-align: center;
+  color: #16181d;
+  max-width: 720px;
+  width: calc(100% - 2rem);
+  margin: auto;
+  padding: 2.5rem 1.75rem;
+  background: rgba(255, 255, 255, 0.94);
+  border: 1px solid #e2e0d8;
+  border-radius: 12px;
+  box-shadow: 0 8px 24px rgba(22, 24, 29, 0.08);
 }
 
-/* Task 4: Add styles for headings, paragraphs, and buttons */
-h1, h2, .lead, .btn-primary {
-    /* insert code here */
+.lab-eyebrow {
+  display: inline-block;
+  margin: 0 0 1rem;
+  padding: 0.35rem 0.75rem;
+  background-color: #f1efe8;
+  border: 1px solid #d7d4c8;
+  border-radius: 4px;
+  color: #3d424d;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+h1 {
+  font-size: 3rem;
+  font-weight: 800;
+  color: #16181d;
+  margin: 0 0 0.5rem;
+  letter-spacing: -0.02em;
+}
+
+h2 {
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: #0f5c4d;
+  margin: 0 0 1.25rem;
+}
+
+.lead {
+  font-size: 1.125rem;
+  line-height: 1.65;
+  color: #3d424d;
+  margin: 0 0 2rem;
+}
+
+.landing-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem;
+}
+
+.btn-primary,
+.btn-secondary-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0.75rem 1.75rem;
+  border-radius: 8px;
+  font-size: 1rem;
+  font-weight: 700;
+  text-decoration: none;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.btn-primary {
+  background-color: #0f5c4d;
+  color: #ffffff;
+  border: 1px solid #0f5c4d;
+}
+
+.btn-primary:hover,
+.btn-primary:focus-visible {
+  background-color: #0b4a3e;
+  border-color: #0b4a3e;
+  color: #ffffff;
+}
+
+.btn-secondary-link {
+  background-color: #ffffff;
+  color: #16181d;
+  border: 1px solid #c9c5b8;
+}
+
+.btn-secondary-link:hover,
+.btn-secondary-link:focus-visible {
+  background-color: #f1efe8;
+  border-color: #0f5c4d;
+}
+
+a:focus-visible,
+button:focus-visible {
+  outline: 3px solid #a100ff;
+  outline-offset: 2px;
+}
+
+.lab-colophon {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 1rem 1.25rem;
+  margin-top: 2rem;
+  background-color: rgba(241, 239, 232, 0.96);
+  border-top: 1px solid #e2e0d8;
+  color: #3d424d;
+  font-size: 0.875rem;
+}
+
+.lab-colophon a {
+  color: #0f5c4d;
+  font-weight: 600;
+  text-decoration: underline;
+}
+
+@media (max-width: 600px) {
+  .content {
+    padding: 1.75rem 1.25rem;
+  }
+
+  h1 {
+    font-size: 2.25rem;
+  }
+
+  h2 {
+    font-size: 1.25rem;
+  }
+
+  .lead {
+    font-size: 1rem;
+  }
+
+  .landing-actions a {
+    width: 100%;
+  }
 }

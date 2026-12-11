@@ -1,16 +1,21 @@
 {
   "name": "giftlink",
+  "version": "1.0.0",
   "private": true,
-  "description": "GiftLink root: shared lint and the Node 26 guard for the back end and sentiment service",
+  "license": "Apache-2.0",
+  "description": "GiftLink community household gift-sharing platform on React 18, Express 5, and MongoDB 8.2",
   "type": "module",
   "engines": {
     "node": ">=26 <27"
   },
   "scripts": {
     "preinstall": "node scripts/check-node.mjs",
+    "bootstrap": "npm ci && npm --prefix giftlink-backend ci && npm --prefix giftlink-backend/util/import-mongo ci && npm --prefix sentiment ci && npm --prefix giftlink-frontend ci",
+    "setup:env": "node scripts/setup-env.mjs",
+    "build": "npm --prefix giftlink-frontend run build",
     "lint": "eslint .",
     "pretest": "node scripts/check-node.mjs",
-    "test": "npm --prefix giftlink-backend test && npm --prefix sentiment test"
+    "test": "npm --prefix giftlink-backend test && npm --prefix sentiment test && npm --prefix giftlink-frontend test"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",

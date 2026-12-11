@@ -1,0 +1,21 @@
+.register-card {
+  background-color: #ffffff;
+  border-color: #e2e0d8;
+  border-radius: 12px;
+}
+
+.register-card .form-label {
+  font-weight: 600;
+  color: #16181d;
+}
+
+.register-card .form-control {
+  min-height: 44px;
+  border-color: #c9c5b8;
+}
+
+.auth-inline-link {
+  color: #0f5c4d;
+  font-weight: 600;
+  text-decoration: underline;
+}
