@@ -10,7 +10,7 @@
     "preinstall": "node scripts/check-node.mjs",
     "lint": "eslint .",
     "pretest": "node scripts/check-node.mjs",
-    "test": "npm --prefix giftlink-backend test && npm --prefix sentiment test"
+    "test": "npm --prefix giftlink-backend test && npm --prefix sentiment test && npm --prefix giftlink-frontend test"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
