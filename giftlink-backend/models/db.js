@@ -15,7 +15,11 @@ export default function connectToDatabase() {
     client = new MongoClient(process.env.MONGO_URL);
     dbPromise = client
       .connect()
-      .then(() => client.db(dbName))
+      .then(async () => {
+        const db = client.db(dbName);
+        await db.collection('users').createIndex({ email: 1 }, { unique: true });
+        return db;
+      })
       .catch((error) => {
         dbPromise = null; // let the next call try again
         throw error;

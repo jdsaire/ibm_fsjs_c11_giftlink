@@ -2,6 +2,7 @@
 import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import dotenv from 'dotenv';
+import { resetAuthRateLimiters } from '../routes/authRoutes.js';
 
 dotenv.config({ path: fileURLToPath(new URL('../.env', import.meta.url)), quiet: true });
 
@@ -27,4 +28,5 @@ export async function resetGifts(db) {
 
 export async function clearUsers(db) {
   await db.collection('users').deleteMany({});
+  resetAuthRateLimiters();
 }

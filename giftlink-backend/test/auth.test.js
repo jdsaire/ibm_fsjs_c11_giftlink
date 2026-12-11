@@ -40,7 +40,7 @@ describe('POST /api/auth/register', () => {
   it('rejects a missing name and a malformed email with 400 and the failed fields', async () => {
     const res = await request(app)
       .post('/api/auth/register')
-      .send({ firstName: ' ', lastName: 'X', email: 'not-an-email', password: 'p' });
+      .send({ firstName: ' ', lastName: 'X', email: 'not-an-email', password: 'valid-password-1' });
     assert.equal(res.status, 400);
     const fields = res.body.errors.map((e) => e.path).sort();
     assert.deepEqual(fields, ['email', 'firstName']);
@@ -144,5 +144,71 @@ describe('PUT /api/auth/update', () => {
     const res = await update({ name: 'Ghost' }, `Bearer ${ghost}`);
     assert.equal(res.status, 404);
     assert.deepEqual(res.body, { error: 'User not found' });
+  });
+});
+
+describe('S2 auth hardening (#19 password length, #18 unique index, #17 rate limiting)', () => {
+  before(async () => clearUsers(await connectToDatabase()));
+  after(async () => {
+    await clearUsers(await connectToDatabase());
+    await closeDatabase();
+  });
+
+  it('rejects a password shorter than 8 characters with 400 naming password (#19)', async () => {
+    const res = await request(app)
+      .post('/api/auth/register')
+      .send({ ...ada, email: 'short@example.com', password: 'short' });
+    assert.equal(res.status, 400);
+    assert.equal(res.body.errors[0].path, 'password');
+  });
+
+  it('enforces unique account emails under concurrent registrations (#18)', async () => {
+    await clearUsers(await connectToDatabase());
+    const raceUser = { ...ada, email: 'race@example.com' };
+    const [first, second] = await Promise.all([
+      request(app).post('/api/auth/register').send(raceUser),
+      request(app).post('/api/auth/register').send(raceUser),
+    ]);
+    const statuses = [first.status, second.status].sort((a, b) => a - b);
+    assert.deepEqual(statuses, [200, 400]);
+
+    const db = await connectToDatabase();
+    const count = await db.collection('users').countDocuments({ email: raceUser.email });
+    assert.equal(count, 1);
+  });
+
+  it('rate-limits failed login attempts with 429 after 10 attempts (#17)', async () => {
+    await clearUsers(await connectToDatabase());
+    await request(app).post('/api/auth/register').send(ada);
+
+    for (let i = 0; i < 10; i += 1) {
+      const attempt = await request(app)
+        .post('/api/auth/login')
+        .send({ email: ada.email, password: 'wrong-password' });
+      assert.equal(attempt.status, 401);
+    }
+
+    const blocked = await request(app)
+      .post('/api/auth/login')
+      .send({ email: ada.email, password: ada.password });
+    assert.equal(blocked.status, 429);
+    assert.equal(blocked.body.error, 'Too many attempts, please try again later');
+  });
+
+  it('rate-limits register attempts with 429 after 10 attempts (#17)', async () => {
+    await clearUsers(await connectToDatabase());
+
+    for (let i = 0; i < 10; i += 1) {
+      const attempt = await request(app)
+        .post('/api/auth/register')
+        .send({ ...ada, email: `limit-${i}@example.com` });
+      assert.equal(attempt.status, 200);
+    }
+
+    const blocked = await request(app)
+      .post('/api/auth/register')
+      .send({ ...ada, email: 'limit-10@example.com' });
+    assert.equal(blocked.status, 429);
+    assert.equal(blocked.body.error, 'Too many attempts, please try again later');
   });
 });

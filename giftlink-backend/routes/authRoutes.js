@@ -1,6 +1,7 @@
 // authRoutes.js: mounted at /api/auth in app.js. Accounts: register and log in.
 import bcrypt from 'bcryptjs';
 import express from 'express';
+import { rateLimit, MemoryStore } from 'express-rate-limit';
 import { body, validationResult } from 'express-validator';
 import jwt from 'jsonwebtoken';
 import { ObjectId } from 'mongodb';
@@ -11,6 +12,37 @@ import connectToDatabase from '../models/db.js';
 const router = express.Router();
 
 export const TOKEN_LIFETIME = '1h';
+export const MIN_PASSWORD_LENGTH = 8;
+
+const RATE_LIMIT_WINDOW_MS = 15 * 60 * 1000;
+const RATE_LIMIT_MAX_ATTEMPTS = 10;
+
+const registerStore = new MemoryStore();
+const loginStore = new MemoryStore();
+
+const registerLimiter = rateLimit({
+  windowMs: RATE_LIMIT_WINDOW_MS,
+  limit: RATE_LIMIT_MAX_ATTEMPTS,
+  store: registerStore,
+  standardHeaders: 'draft-7',
+  legacyHeaders: false,
+  message: { error: 'Too many attempts, please try again later' },
+});
+
+const loginLimiter = rateLimit({
+  windowMs: RATE_LIMIT_WINDOW_MS,
+  limit: RATE_LIMIT_MAX_ATTEMPTS,
+  store: loginStore,
+  skipSuccessfulRequests: true,
+  standardHeaders: 'draft-7',
+  legacyHeaders: false,
+  message: { error: 'Too many attempts, please try again later' },
+});
+
+export function resetAuthRateLimiters() {
+  registerStore.resetAll();
+  loginStore.resetAll();
+}
 
 // Read when a token is signed, not at import, so the value from .env is in place.
 function signToken(userId) {
@@ -33,15 +65,20 @@ function rejectInvalid(req, res, next) {
 }
 
 const email = body('email').trim().isEmail().withMessage('A valid email is required');
-const password = body('password').isString().notEmpty().withMessage('A password is required');
+const registerPassword = body('password')
+  .isString()
+  .isLength({ min: MIN_PASSWORD_LENGTH })
+  .withMessage(`Password must be at least ${MIN_PASSWORD_LENGTH} characters`);
+const loginPassword = body('password').isString().notEmpty().withMessage('A password is required');
 
 // POST /api/auth/register {firstName, lastName, email, password}
 router.post(
   '/register',
+  registerLimiter,
   body('firstName').trim().notEmpty().withMessage('First name is required'),
   body('lastName').trim().notEmpty().withMessage('Last name is required'),
   email,
-  password,
+  registerPassword,
   rejectInvalid,
   async (req, res) => {
     const db = await connectToDatabase();
@@ -55,13 +92,22 @@ router.post(
     // Only a salted bcrypt hash is stored, never the password itself.
     const hash = await bcrypt.hash(req.body.password, await bcrypt.genSalt(10));
 
-    const result = await users.insertOne({
-      email: req.body.email,
-      firstName: req.body.firstName,
-      lastName: req.body.lastName,
-      password: hash,
-      createdAt: new Date(),
-    });
+    let result;
+    try {
+      result = await users.insertOne({
+        email: req.body.email,
+        firstName: req.body.firstName,
+        lastName: req.body.lastName,
+        password: hash,
+        createdAt: new Date(),
+      });
+    } catch (err) {
+      if (err?.code === 11000) {
+        req.log.error('Email id already exists');
+        return res.status(400).json({ error: 'Email id already exists' });
+      }
+      throw err;
+    }
 
     const authtoken = signToken(result.insertedId);
     req.log.info('User registered successfully');
@@ -78,7 +124,7 @@ const LOGIN_FAILED = { error: 'Invalid email or password' };
 const NO_USER_HASH = bcrypt.hashSync('no-such-user', 10);
 
 // POST /api/auth/login {email, password}
-router.post('/login', email, password, rejectInvalid, async (req, res) => {
+router.post('/login', loginLimiter, email, loginPassword, rejectInvalid, async (req, res) => {
   const db = await connectToDatabase();
   const user = await db.collection('users').findOne({ email: req.body.email });
   const matches = await bcrypt.compare(req.body.password, user?.password ?? NO_USER_HASH);
