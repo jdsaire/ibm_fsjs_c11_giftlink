@@ -133,3 +133,6 @@ dist
 
 # Local environment files (secrets): never committed; copy the matching .env.sample
 .env
+
+# macOS Finder metadata
+.DS_Store

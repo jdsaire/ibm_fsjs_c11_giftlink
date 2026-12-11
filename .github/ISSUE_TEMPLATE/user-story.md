@@ -1,21 +1,21 @@
 ---
 name: User Story
-about: A user story with details, assumptions and acceptance criteria
+about: An Agile user story with details, assumptions, and Gherkin acceptance criteria
 title: ''
-labels: ''
+labels: 'new'
 assignees: ''
-
 ---
 
 **As a** [role]
-**I need** [function]
-**So that** [benefit]
+**I need** [capability]
+**So that** [measurable benefit]
 
 ### Details and Assumptions
-    * [document what you know]
+* [document constraints, target SemVer increment, and architectural boundaries]
 
 ### Acceptance Criteria
-    gherkin
-    Given [some context]
-    When [certain action is taken]
-    Then [the outcome of action is observed]
+```gherkin
+Given [initial system or repository context]
+When [specific user or CI action runs]
+Then [verifiable outcome is observed]
+```
